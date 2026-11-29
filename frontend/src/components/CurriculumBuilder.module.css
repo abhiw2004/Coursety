@@ -92,6 +92,17 @@
   font-size: 0.9rem;
 }
 
+.videoInputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.videoInputGroup input {
+  margin-bottom: 0;
+}
+
 .lesson input:focus,
 .lesson textarea:focus,
 .section input:focus {

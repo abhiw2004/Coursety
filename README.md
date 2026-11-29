@@ -2,12 +2,21 @@
 
 A full-featured course marketplace where learners browse and purchase courses, watch video lessons, and track progress. Instructors build curricula and manage courses. Admins approve instructor requests and manage roles.
 
+## Live Demo and Source
+
+- **Live application:** [coursety-web-abhiw2004.onrender.com](https://coursety-web-abhiw2004.onrender.com)
+- **API health:** [coursety-api-abhiw2004.onrender.com/health](https://coursety-api-abhiw2004.onrender.com/health)
+- **GitHub:** [github.com/abhiw2004/Coursety](https://github.com/abhiw2004/Coursety)
+
+The live URLs become available after creating the Render Blueprint described in the deployment section below.
+
 ## Features
 
 - Single user model with three roles: `learner`, `instructor`, `admin`.
 - Email + password auth (bcrypt + JWT, 7-day expiry).
 - **Razorpay payments** for paid courses; free enrollment when price is ₹0.
-- **Course curriculum** with sections, lessons, and video playback (YouTube, Vimeo, or direct MP4).
+- **Course curriculum** with sections, lessons, and video playback (YouTube, Vimeo, direct MP4, or **Cloudinary upload**).
+- **Video upload** with Cloudinary integration - upload videos directly with progress tracking.
 - **Learning experience** with video player, lesson sidebar, progress tracking, and completion.
 - Learners can browse published courses, purchase/enroll, and watch from My Courses.
 - Learners can request instructor access; admins approve or reject requests.
@@ -52,6 +61,10 @@ Base URL: `/api/v1`
 - `POST /auth/signin` → `{ token, user }`
 - `GET  /auth/me` → `{ user }` (auth)
 
+### Upload (Instructor/Admin only)
+- `POST /upload/video` → upload video file → `{ url, publicId, duration }`
+- `GET  /upload/signature` → get Cloudinary upload signature for client-side uploads
+
 ### Courses
 - `GET  /courses` → published courses with lesson counts
 - `GET  /courses/:id` → course detail + enrolled status
@@ -86,9 +99,10 @@ Base URL: `/api/v1`
 ## Setup
 
 ### Prerequisites
-- Node.js 18+
+- Node.js 20.19+ (Node 22 recommended)
 - MongoDB (local or Atlas)
 - Razorpay test account ([dashboard.razorpay.com](https://dashboard.razorpay.com))
+- **Cloudinary account** ([cloudinary.com](https://cloudinary.com)) - for video uploads (optional but recommended)
 
 ### Backend
 
@@ -96,6 +110,7 @@ Base URL: `/api/v1`
 cd backend
 cp .env.example .env
 # fill MONGODB_URL, JWT_SECRET, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET
+# AND CLOUDINARY credentials (see CLOUDINARY_SETUP.md)
 npm install
 npm run dev
 ```
@@ -109,8 +124,13 @@ API listens on `http://localhost:3000`.
 | `JWT_SECRET` | Yes | JWT signing secret |
 | `RAZORPAY_KEY_ID` | For paid courses | Razorpay key ID |
 | `RAZORPAY_KEY_SECRET` | For paid courses | Razorpay key secret |
+| `CLOUDINARY_CLOUD_NAME` | For video uploads | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | For video uploads | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | For video uploads | Cloudinary API secret |
 | `PORT` | No | Default `3000` |
 | `CORS_ORIGIN` | No | e.g. `http://localhost:5173` |
+
+📖 **See [CLOUDINARY_SETUP.md](CLOUDINARY_SETUP.md) for detailed Cloudinary setup instructions**
 
 #### Promoting your first admin
 
@@ -129,6 +149,24 @@ npm run dev
 
 Vite runs on `http://localhost:5173` and proxies `/api` to the backend.
 
+## Deployment
+
+The repository includes a root-level [`render.yaml`](render.yaml) that deploys:
+
+- `coursety-api-abhiw2004` as a Node web service from `backend/`.
+- `coursety-web-abhiw2004` as a Vite static site from `frontend/`.
+- A React Router rewrite from `/*` to `/index.html`.
+
+To deploy:
+
+1. Push the latest code to the `master` branch on GitHub.
+2. In Render, select **New → Blueprint** and connect this repository.
+3. Enter the environment variables marked `sync: false` when prompted.
+4. After the API service is created, add its outbound IP ranges to MongoDB Atlas Network Access.
+5. Confirm the API health URL returns `status: "ok"`, then test signup, course creation, payment test mode, and video upload from the live frontend.
+
+The Blueprint uses predictable service names because the production API and CORS URLs are compiled into the frontend and backend configuration. If you rename either Render service, update `VITE_API_BASE_URL`, `CORS_ORIGIN`, and the links above before redeploying.
+
 ## Typical flow
 
 1. Sign up at `/signup` as a learner.
@@ -140,8 +178,19 @@ Vite runs on `http://localhost:5173` and proxies `/api` to the backend.
 
 ## Video URLs
 
-Instructors can use:
-- YouTube: `https://www.youtube.com/watch?v=VIDEO_ID`
+Instructors have **three options** for adding videos to lessons:
+
+### Option 1: Upload Videos (Recommended)
+- Click "Upload Video" button in the curriculum builder
+- Upload MP4, WebM, or MOV files (up to 100MB on Cloudinary Free)
+- Videos are automatically hosted on Cloudinary CDN
+- Requires Cloudinary credentials (free tier: 25GB storage)
+
+### Option 2: YouTube
+- Paste YouTube URL: `https://www.youtube.com/watch?v=VIDEO_ID`
+- Also supports shorts: `https://youtube.com/shorts/VIDEO_ID`
+
+### Option 3: Vimeo or Direct MP4
 - Vimeo: `https://vimeo.com/VIDEO_ID`
 - Direct MP4: `https://example.com/video.mp4`
 

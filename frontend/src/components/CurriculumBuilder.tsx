@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Lesson, Section } from '../api'
+import VideoUpload from './VideoUpload'
 import styles from './CurriculumBuilder.module.css'
 
 interface Props {
@@ -123,11 +124,24 @@ export default function CurriculumBuilder({ sections, onChange, onSave, saving }
                   onChange={(e) => updateLesson(sIdx, lIdx, { title: e.target.value })}
                   placeholder="Lesson title"
                 />
-                <input
-                  value={lesson.videoUrl || ''}
-                  onChange={(e) => updateLesson(sIdx, lIdx, { videoUrl: e.target.value })}
-                  placeholder="Video URL (YouTube, Vimeo, or MP4)"
-                />
+
+                <div className={styles.videoInputGroup}>
+                  <input
+                    value={lesson.videoUrl || ''}
+                    onChange={(e) => updateLesson(sIdx, lIdx, { videoUrl: e.target.value })}
+                    placeholder="Or paste YouTube/Vimeo URL"
+                  />
+                  <VideoUpload
+                    currentVideoUrl={lesson.videoUrl}
+                    onUploadComplete={(url, duration) => {
+                      updateLesson(sIdx, lIdx, {
+                        videoUrl: url,
+                        duration: Math.round(duration / 60) // Convert seconds to minutes
+                      })
+                    }}
+                  />
+                </div>
+
                 <textarea
                   value={lesson.description || ''}
                   onChange={(e) => updateLesson(sIdx, lIdx, { description: e.target.value })}

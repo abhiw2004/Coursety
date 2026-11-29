@@ -10,6 +10,7 @@ const { courseRouter } = require("./routes/course");
 const { instructorRouter } = require("./routes/instructor");
 const { adminRouter } = require("./routes/admin");
 const { paymentRouter } = require("./routes/payment");
+const { uploadRouter } = require("./routes/upload");
 
 const REQUIRED_ENV = ["MONGODB_URL", "JWT_SECRET"];
 const missing = REQUIRED_ENV.filter((k) => !process.env[k]);
@@ -52,6 +53,7 @@ app.use("/api/v1/payments", paymentRouter);
 app.use("/api/v1/courses", courseRouter);
 app.use("/api/v1/instructor", instructorRouter);
 app.use("/api/v1/admin", adminRouter);
+app.use("/api/v1/upload", uploadRouter);
 
 app.use((_req, res) => res.status(404).json({ message: "Not found" }));
 
